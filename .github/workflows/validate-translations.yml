@@ -1,0 +1,52 @@
+name: Validate Language Packs
+
+on:
+  pull_request:
+    paths:
+      - 'Languages/**'
+      - 'scripts/validate_language.py'
+  push:
+    branches: [main]
+    paths:
+      - 'Languages/**'
+      - 'scripts/validate_language.py'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Ensure no copyrighted dialogue.json files are committed
+        run: |
+          if find Languages -iname "dialogue.json" | grep -q .; then
+            echo "ERROR: dialogue.json files cannot be committed to this repository (Triforge catalogue policy)."
+            echo "Submit manifest.json, menu.json, and font.json here, and distribute dialogue packs separately as .zip files."
+            exit 1
+          fi
+
+      - name: Validate all language packs in Languages/
+        run: |
+          set -e
+          found=0
+          for dir in Languages/*/; do
+            name=$(basename "$dir")
+            if [[ "$name" == _* ]]; then
+              continue
+            fi
+            if [[ -f "${dir}manifest.json" ]]; then
+              echo "=== Validating ${dir} ==="
+              python3 scripts/validate_language.py "$dir"
+              found=1
+            fi
+          done
+          if [[ "$found" -eq 0 ]]; then
+            echo "No language packs found under Languages/."
+            exit 1
+          fi

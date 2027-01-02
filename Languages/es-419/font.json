@@ -1,0 +1,4 @@
+{
+  "_comment": "Triforge genera automáticamente á, é, í, ó, ú, ü, ñ y Ñ desde la fuente original, y FontGlyphLoader genera ¡ y ¿ rotando 180° los signos ! y ? nativos. Agrega aquí solo glifos extra si tu idioma necesita otros caracteres.",
+  "glyphs": {}
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Press+Start+2P&family=Inter:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1120px; height: 320px; overflow: hidden; background: #0e1117; font-family: 'Inter', sans-serif; }
+
+  /* Full-bleed seamless background (no outer frame that gets clipped by Triforge's cover crop) */
+  .canvas {
+    position: relative; width: 1120px; height: 320px;
+    background:
+      radial-gradient(ellipse 48% 110% at 72% 50%, rgba(235, 190, 82, 0.20), transparent 72%),
+      radial-gradient(ellipse 35% 85% at 18% 55%, rgba(64, 96, 140, 0.10), transparent 70%),
+      linear-gradient(105deg, #0b0e14 0%, #121720 42%, #191f2a 75%, #0f131b 100%);
+  }
+  .canvas::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.20) 0px, rgba(0,0,0,0.20) 2px, transparent 2px, transparent 4px);
+    pointer-events: none; z-index: 6;
+  }
+
+  /* Subtle rotated diamond sigil on the clear left half (under launcher icon/title/tags) */
+  .bg-sigil {
+    position: absolute; left: 110px; top: 50%; transform: translateY(-50%) rotate(45deg);
+    width: 170px; height: 170px;
+    border: 2px solid rgba(220, 169, 70, 0.09);
+    box-shadow: inset 0 0 0 18px rgba(220, 169, 70, 0.025);
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Strict Triforge safe zone: left 46% clear for icon/title/tags,
+     middle 152px vertical (y=84..236 of 320px) stays 100% unclipped even in 6:1 maximized hero bars */
+  .safe-right {
+    position: absolute;
+    left: 516px; right: 24px;
+    top: 84px; bottom: 84px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  .header {
+    display: flex; align-items: center; gap: 11px; width: 100%; justify-content: center;
+  }
+  .rule {
+    height: 2px; flex: 1; max-width: 44px;
+    background: linear-gradient(90deg, transparent, #dca946);
+  }
+  .rule.r { background: linear-gradient(90deg, #dca946, transparent); }
+  .title {
+    font-family: 'Cinzel', Georgia, serif; font-weight: 900;
+    font-size: 21.5px; line-height: 1; letter-spacing: 1.5px;
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c862 50%, #b3741c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #1c1203) drop-shadow(0 5px 12px rgba(0,0,0,0.85));
+    white-space: nowrap;
+  }
+
+  .row {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+  }
+  .card {
+    width: 132px;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    padding: 8px 6px 7px;
+    background: rgba(10, 13, 19, 0.58);
+    border: 1.5px solid rgba(220, 169, 70, 0.30);
+    border-radius: 11px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+  }
+  .card.featured {
+    border-color: rgba(220, 169, 70, 0.50);
+    background: linear-gradient(180deg, rgba(220, 169, 70, 0.08), rgba(10, 13, 19, 0.64));
+  }
+  .art {
+    height: 82px; width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .clbl {
+    font-family: 'Press Start 2P', monospace; font-size: 7px; letter-spacing: 0.7px;
+    color: #c2cedc; text-align: center; white-space: nowrap;
+  }
+  .card.featured .clbl { color: #f6d578; }
+
+  /* Card 1: ES · LATAM dark slate + gold medallion */
+  .es-badge {
+    width: 72px; height: 58px; border-radius: 12px;
+    background: linear-gradient(180deg, #242d3b 0%, #11161f 100%);
+    border: 2.5px solid #dca946;
+    box-shadow: 0 4px 0 #080a0e, inset 0 1.5px 1.5px rgba(255,246,214,0.16), 0 6px 14px rgba(0,0,0,0.58);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+  }
+  .es-code {
+    font-weight: 900; font-size: 27px; line-height: 0.92; letter-spacing: 0.6px;
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c862 52%, #b3741c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #1c1203);
+  }
+  .es-sub {
+    font-family: 'Press Start 2P', monospace; font-size: 6px; letter-spacing: 0.8px;
+    color: #d8dee8; text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  }
+
+  /* Card 2: 2x2 mini glyph tiles in dark slate + gold (echoes the 512x512 icon) */
+  .mini-grid {
+    display: grid; grid-template-columns: repeat(2, 34px); grid-template-rows: repeat(2, 34px);
+    gap: 6px;
+  }
+  .gtile {
+    width: 34px; height: 34px; border-radius: 7px;
+    background: linear-gradient(180deg, #232b39 0%, #111620 100%);
+    border: 1.8px solid rgba(220, 169, 70, 0.72);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 #080a0e, inset 0 1px 0 rgba(255,246,214,0.12);
+  }
+  .gtile span {
+    font-weight: 900; font-size: 19px; line-height: 1;
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c862 52%, #b3741c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1.5px 0 #1c1203);
+  }
+  .g-n span { padding-top: 2px; }
+  .g-q span { padding-bottom: 5px; }
+  .g-e span { padding-bottom: 5px; }
+  .g-a span { padding-top: 2px; }
+
+  /* Card 3: Stylized SNES dialogue box */
+  .dlg-box {
+    width: 96px; height: 64px; border-radius: 9px;
+    background: linear-gradient(180deg, #1b2230, #0d111a);
+    border: 2.5px solid #dca946;
+    box-shadow: inset 0 0 0 2px #090c12, 0 4px 10px rgba(0,0,0,0.65);
+    padding: 10px 10px 8px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+  }
+  .dlg-line {
+    height: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, #f6faff, #c7d6e8);
+    box-shadow: 0 1.5px 0 rgba(0,0,0,0.7);
+  }
+  .dlg-line.l1 { width: 100%; }
+  .dlg-line.l2 { width: 82%; background: linear-gradient(90deg, #f3c862, #dca946); }
+  .dlg-line.l3 { width: 58%; }
+  .dlg-caret {
+    position: absolute; right: 8px; bottom: 7px;
+    width: 0; height: 0;
+    border-left: 5px solid transparent; border-right: 5px solid transparent;
+    border-top: 7px solid #f3c862;
+    filter: drop-shadow(0 1px 0 #1c1203);
+  }
+
+  /* Card 4: Open community language pack (+) */
+  .plus-tile {
+    width: 72px; height: 58px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(36, 45, 59, 0.78), rgba(16, 21, 30, 0.90));
+    border: 2px dashed rgba(220, 169, 70, 0.78);
+    box-shadow: 0 4px 0 #090c10, inset 0 1.5px 2px rgba(255,255,255,0.10);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px;
+  }
+  .plus-sym {
+    font-weight: 900; font-size: 30px; line-height: 0.88;
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c862 55%, #b3741c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1.5px 0 #1c1203);
+  }
+  .plus-tag {
+    font-family: 'Press Start 2P', monospace; font-size: 5.8px; letter-spacing: 0.6px;
+    color: #d8dee8;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="bg-sigil"></div>
+
+  <div class="safe-right">
+    <div class="header">
+      <div class="rule"></div>
+      <div class="title">MULTI-LANGUAGE LOCALIZATION</div>
+      <div class="rule r"></div>
+    </div>
+
+    <div class="row">
+      <div class="card featured">
+        <div class="art">
+          <div class="es-badge">
+            <div class="es-code">ES</div>
+            <div class="es-sub">LATAM</div>
+          </div>
+        </div>
+        <div class="clbl">SPANISH</div>
+      </div>
+
+      <div class="card">
+        <div class="art">
+          <div class="mini-grid">
+            <div class="gtile g-n"><span>Ñ</span></div>
+            <div class="gtile g-q"><span>¿</span></div>
+            <div class="gtile g-e"><span>¡</span></div>
+            <div class="gtile g-a"><span>Á</span></div>
+          </div>
+        </div>
+        <div class="clbl">CUSTOM FONT</div>
+      </div>
+
+      <div class="card">
+        <div class="art">
+          <div class="dlg-box">
+            <div class="dlg-line l1"></div>
+            <div class="dlg-line l2"></div>
+            <div class="dlg-line l3"></div>
+            <div class="dlg-caret"></div>
+          </div>
+        </div>
+        <div class="clbl">TEXT &amp; MENUS</div>
+      </div>
+
+      <div class="card">
+        <div class="art">
+          <div class="plus-tile">
+            <div class="plus-sym">+</div>
+            <div class="plus-tag">JSON</div>
+          </div>
+        </div>
+        <div class="clbl">YOUR LANG</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

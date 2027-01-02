@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>TriforgeLocalization</AssemblyName>
+    <RootNamespace>TriforgeLocalization</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+
+    <!--
+      Path to the Triforge installation folder containing Triforge.Api.dll.
+      Auto-detects the user Flatpak installation on Linux; override with -p:TriforgeLibDir=/path/to/triforge
+    -->
+    <TriforgeLibDir Condition="'$(TriforgeLibDir)' == ''">$(HOME)/.local/share/flatpak/app/io.github.lejiww.triforge/current/active/files/lib/triforge</TriforgeLibDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Keep extracted optional modules out of the active mod build -->
+    <Compile Remove="modules\**\*.cs" />
+    <None Remove="modules\**\*" />
+    <None Remove="upstream-po\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Triforge.Api">
+      <HintPath>$(TriforgeLibDir)/Triforge.Api.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MonoGame.Framework">
+      <HintPath>$(TriforgeLibDir)/MonoGame.Framework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Triforge.Api.Game" Alias="Game" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Languages\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="CREDITS.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

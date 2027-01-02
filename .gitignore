@@ -1,0 +1,17 @@
+bin/
+obj/
+*.tfmod
+*.user
+*.tmp
+*.bak
+*.log
+__pycache__/
+*.pyc
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+CONTEXT.md
+Languages/_template/
+local-packs/
+modules/

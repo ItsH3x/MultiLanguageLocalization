@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 512px; height: 512px; overflow: hidden; background: #0e1117; font-family: 'Inter', sans-serif; }
+
+  .icon {
+    position: relative; width: 512px; height: 512px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(235, 190, 82, 0.22), transparent 66%),
+      linear-gradient(180deg, #1a202a 0%, #0b0e14 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, transparent 2px, transparent 4px);
+    pointer-events: none; z-index: 6;
+  }
+
+  .frame {
+    position: absolute; inset: 14px;
+    border: 9px solid #dca946; border-radius: 20px;
+    box-shadow: inset 0 0 0 5px #0c0f14;
+    z-index: 5; pointer-events: none;
+  }
+
+  .grid {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: repeat(2, 198px); grid-template-rows: repeat(2, 198px);
+    gap: 20px;
+  }
+  .cell {
+    background: linear-gradient(180deg, #1e2532 0%, #10141d 100%);
+    border: 3.5px solid rgba(220, 169, 70, 0.56);
+    border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 246, 214, 0.10),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.45),
+      0 8px 18px rgba(0, 0, 0, 0.60);
+  }
+
+  .glyph {
+    font-weight: 900; font-size: 112px; line-height: 1;
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c862 50%, #b3741c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 5px 0 #1c1203) drop-shadow(0 9px 14px rgba(0, 0, 0, 0.85));
+    user-select: none;
+  }
+  .g-n { padding-top: 8px; }
+  .g-q { padding-bottom: 26px; }
+  .g-e { padding-bottom: 26px; }
+  .g-a { padding-top: 10px; }
+
+  .hub {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: 54px; height: 54px;
+    background: linear-gradient(135deg, #fff5c8, #e6b446 48%, #a66a16);
+    border: 5px solid #0c0f14;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.85);
+    z-index: 4;
+  }
+</style>
+</head>
+<body>
+<div class="icon">
+  <div class="frame"></div>
+  <div class="grid">
+    <div class="cell"><span class="glyph g-n">Ñ</span></div>
+    <div class="cell"><span class="glyph g-q">¿</span></div>
+    <div class="cell"><span class="glyph g-e">¡</span></div>
+    <div class="cell"><span class="glyph g-a">Á</span></div>
+    <div class="hub"></div>
+  </div>
+</div>
+</body>
+</html>
